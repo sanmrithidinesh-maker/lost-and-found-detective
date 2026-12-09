@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard · The Lost &amp; Found Detective{% endblock %}
+{% block breadcrumb %}Admin Dashboard{% endblock %}
+{% block content %}
+<section class="page-intro intro-row">
+  <div><p class="eyebrow">COMMUNITY OPERATIONS</p><h1>Admin dashboard</h1><p>Review ownership claims, approve returns, and follow the workflow.</p></div>
+  <span class="demo-badge warning-badge">DEMO · NO ADMIN LOGIN</span>
+</section>
+
+<div class="admin-stats">
+  <article><span>ALL REPORTS</span><strong>{{ counts.reports }}</strong></article>
+  <article><span>AWAITING REVIEW</span><strong>{{ counts.pending }}</strong></article>
+  <article><span>RESOLVED CLAIMS</span><strong>{{ counts.resolved }}</strong></article>
+</div>
+
+<section class="panel admin-panel">
+  <div class="section-heading"><div><p class="eyebrow">REQUIRES ATTENTION</p><h2>Ownership claims</h2></div><span class="count-pill">{{ counts.pending }} pending</span></div>
+  <p class="admin-workflow-note">Approve a claim only after reviewing the answer. The recovery action becomes available after approval and records the handover as a separate step.</p>
+  {% for claim in claims %}
+  <article class="admin-claim">
+    <div class="claim-avatar">◇</div>
+    <div class="admin-claim-info">
+      <span class="eyebrow">CLAIM #{{ claim.id }} · ITEM #{{ claim.found_item_id }}</span>
+      <h3>{{ claim.item_title }}</h3>
+      <p>{{ claim.verification_answer }}</p>
+      {% if claim.review_note %}<small class="verification-review-note">Agent note: {{ claim.review_note }}</small>{% endif %}
+      <small>{{ claim.claimant_name }} · {{ claim.claimant_contact }} · {{ claim.created_at }}</small>
+    </div>
+    <div class="admin-claim-actions">
+      <span class="status-pill {{ claim.status }}">{{ claim.status }}</span>
+      {% if claim.status not in ['returned', 'closed'] %}
+      <form class="status-form" action="{{ url_for('update_claim', claim_id=claim.id) }}" method="post">
+        <label class="sr-only" for="status-{{ claim.id }}">Claim status</label>
+        <select id="status-{{ claim.id }}" name="status">
+          <option value="pending" {{ 'selected' if claim.status == 'pending' }}>Pending</option>
+          <option value="approved" {{ 'selected' if claim.status == 'approved' }}>Approved</option>
+          <option value="declined" {{ 'selected' if claim.status == 'declined' }}>Declined</option>
+        </select>
+        <button class="button button-small button-primary" type="submit">Save decision</button>
+      </form>
+      {% endif %}
+      {% if claim.status == 'approved' %}
+      <form action="{{ url_for('complete_recovery', claim_id=claim.id) }}" method="post">
+        <button class="button button-small button-primary" type="submit">Confirm handover</button>
+      </form>
+      {% elif claim.status == 'returned' %}<small>Handover recorded</small>
+      {% elif claim.status == 'closed' %}<small>Closed after another claim was returned</small>{% endif %}
+    </div>
+  </article>
+  {% else %}<p class="empty-copy">No claims have been submitted yet.</p>{% endfor %}
+</section>
+
+<section class="panel admin-panel">
+  <div class="section-heading"><div><p class="eyebrow">WORKFLOW DEMO LOG</p><h2>Recent agent stages</h2></div><span class="count-pill">{{ workflow_logs|length }} events</span></div>
+  <p class="admin-workflow-note">Logs show stage names and safe summaries. Verification answers and image contents are not written to the workflow log.</p>
+  <div class="workflow-log-list">
+    {% for event in workflow_logs %}
+    <article class="workflow-log-row">
+      <span class="workflow-stage">{{ event.stage|replace('_', ' ') }}</span>
+      <div><strong>{{ event.summary }}</strong><small>{{ event.entity_type }} #{{ event.entity_id }} · {{ event.created_at }}</small></div>
+    </article>
+    {% else %}<p class="empty-copy">Workflow events appear here after reports and claims are processed.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="panel admin-panel">
+  <div class="section-heading"><div><p class="eyebrow">COMMUNITY ACTIVITY</p><h2>All item reports</h2></div></div>
+  <div class="admin-report-list">
+    {% for item in reports %}
+    <div class="admin-report-row"><span class="type-pill {{ item.report_type }}">{{ item.report_type }}</span><strong>{{ item.title }}</strong><span>{{ item.category }}</span><span>{{ item.location }}</span><span>{{ item.status|replace('_', ' ') }} · {{ item.created_at }}</span></div>
+    {% else %}<p class="empty-copy">No reports yet.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

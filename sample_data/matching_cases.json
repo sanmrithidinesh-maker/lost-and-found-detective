@@ -1,0 +1,37 @@
+{
+  "description": "Example report pairs for exercising the local matching engine.",
+  "lost_item": {
+    "title": "Blue hiking backpack",
+    "category": "Bags",
+    "description": "Dark blue hiking backpack with a green triangle patch and two front pockets",
+    "location": "North library reading room",
+    "event_time": "2026-04-14T13:00"
+  },
+  "found_items": [
+    {
+      "sample_id": "close_match",
+      "title": "Blue backpack",
+      "category": "Bags",
+      "description": "Blue hiking bag with green triangle patch and front pockets",
+      "location": "Library north reading room",
+      "event_time": "2026-04-14T13:35"
+    },
+    {
+      "sample_id": "same_category_but_weaker",
+      "title": "Red gym duffel",
+      "category": "Bags",
+      "description": "Red sports duffel with a white team logo",
+      "location": "West sports hall",
+      "event_time": "2026-04-15T11:00"
+    },
+    {
+      "sample_id": "unrelated_item",
+      "title": "Silver wireless headphones",
+      "category": "Electronics",
+      "description": "Silver headphones in a black hard case",
+      "location": "South parking lot",
+      "event_time": "2026-04-28T09:00"
+    }
+  ],
+  "expected_top_match": "close_match"
+}
