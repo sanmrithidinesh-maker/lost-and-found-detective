@@ -8,9 +8,10 @@ import sqlite3
 from uuid import uuid4
 
 from flask import (
-    Flask, abort, flash, g, redirect, render_template, request,
+    Flask, Response, abort, flash, g, redirect, render_template, request,
     send_from_directory, url_for,
 )
+import hmac
 from werkzeug.utils import secure_filename
 
 from agents.workflow_coordinator import WorkflowCoordinator
@@ -29,6 +30,31 @@ CATEGORIES = {
     "accessories", "books", "clothing", "electronics", "keys", "bags", "other"
 }
 workflow = WorkflowCoordinator(UPLOAD_FOLDER)
+
+
+@app.before_request
+def protect_administrator_routes():
+    """Require HTTP Basic authentication for admin actions in public deployments."""
+    protected = {"admin_dashboard", "update_claim", "complete_recovery"}
+    if request.endpoint not in protected or os.environ.get("DEPLOYMENT_MODE") != "public":
+        return None
+
+    admin_password = os.environ.get("ADMIN_PASSWORD", "")
+    if not admin_password:
+        return "Administrator access is not configured.", 503
+
+    credentials = request.authorization
+    if (
+        credentials is None
+        or credentials.username != "admin"
+        or not hmac.compare_digest(credentials.password or "", admin_password)
+    ):
+        return Response(
+            "Administrator sign-in required.",
+            401,
+            {"WWW-Authenticate": 'Basic realm="Lost & Found administrator"'},
+        )
+    return None
 
 
 def _save_uploaded_image(image):

@@ -14,3 +14,7 @@ services:
         value: /var/data/uploads
       - key: FLASK_DEBUG
         value: "0"
+      - key: DEPLOYMENT_MODE
+        value: public
+      - key: ADMIN_PASSWORD
+        generateValue: true

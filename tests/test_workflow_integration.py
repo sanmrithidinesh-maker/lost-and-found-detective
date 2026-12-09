@@ -2,9 +2,11 @@
 
 import base64
 from io import BytesIO
+import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import app as app_module
 from database import get_db, init_db
@@ -201,6 +203,20 @@ class LostFoundWorkflowIntegrationTests(unittest.TestCase):
         with app.app_context():
             after = get_db().execute("SELECT COUNT(*) FROM found_items").fetchone()[0]
         self.assertEqual(after, before)
+
+    def test_public_deployment_requires_admin_password(self):
+        with patch.dict(os.environ, {"DEPLOYMENT_MODE": "public", "ADMIN_PASSWORD": ""}):
+            missing_password = self.client.get("/admin")
+        self.assertEqual(missing_password.status_code, 503)
+
+        with patch.dict(os.environ, {"DEPLOYMENT_MODE": "public", "ADMIN_PASSWORD": "test-admin-password"}):
+            unauthorized = self.client.get("/admin")
+            authorization = "Basic " + base64.b64encode(
+                b"admin:test-admin-password"
+            ).decode("ascii")
+            authorized = self.client.get("/admin", headers={"Authorization": authorization})
+        self.assertEqual(unauthorized.status_code, 401)
+        self.assertEqual(authorized.status_code, 200)
 
 
 if __name__ == "__main__":
