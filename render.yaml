@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: lost-and-found-detective
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt gunicorn
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /var/data/lost_found.sqlite3
+      - key: UPLOAD_FOLDER
+        value: /var/data/uploads
+      - key: FLASK_DEBUG
+        value: "0"

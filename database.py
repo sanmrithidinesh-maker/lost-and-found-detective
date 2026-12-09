@@ -1,6 +1,7 @@
 """SQLite connections, user lookup, and database setup."""
 
 import sqlite3
+import os
 from pathlib import Path
 
 from flask import current_app, g
@@ -110,7 +111,9 @@ def init_db():
 def init_app(app):
     instance_dir = Path(app.instance_path)
     instance_dir.mkdir(parents=True, exist_ok=True)
-    app.config["DATABASE"] = str(instance_dir / "lost_found.sqlite3")
+    configured_database = os.environ.get("DATABASE_PATH")
+    app.config["DATABASE"] = configured_database or str(instance_dir / "lost_found.sqlite3")
+    Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
 
     with app.app_context():

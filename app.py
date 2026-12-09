@@ -1,7 +1,9 @@
 """Flask routes for The Lost & Found Detective."""
 
 from datetime import datetime
+import os
 from pathlib import Path
+import secrets
 import sqlite3
 from uuid import uuid4
 
@@ -16,11 +18,11 @@ from database import get_db, get_or_create_user, init_app, init_db
 from matcher import find_matches
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "local-demo-key-change-before-deployment"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024 + 128 * 1024
 init_app(app)
 
-UPLOAD_FOLDER = Path(app.instance_path) / "uploads"
+UPLOAD_FOLDER = Path(os.environ.get("UPLOAD_FOLDER", Path(app.instance_path) / "uploads"))
 UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 CATEGORIES = {
@@ -356,4 +358,4 @@ def server_error(_error):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

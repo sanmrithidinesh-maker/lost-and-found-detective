@@ -89,6 +89,16 @@ The `instance/` folder, `lost_found.sqlite3` database, and `instance/uploads/` i
 
 7. Open <http://127.0.0.1:5000> in your browser. Stop the server with `Ctrl+C` in PowerShell.
 
+## Free online demo on Render
+
+The repository includes `render.yaml` for a free Render preview. Push the project to GitHub, sign in to Render, choose **New → Blueprint**, and select this repository. Render builds the app with Gunicorn and gives it an `onrender.com` address. The service can sleep when idle, so its first request after a quiet period may take about a minute.
+
+This free preview uses temporary storage. The local SQLite database and uploaded images can disappear after a restart, redeploy, or sleep. Use fake demo entries only; do not enter real names, contact details, or ownership answers. For a lasting service, use persistent storage or a managed database and update the app's storage configuration before collecting real reports.
+
+To use a `.com` domain later, first register a domain with a domain provider (registration costs vary and renew yearly). In Render, open the service's **Settings → Custom Domains**, add the domain, then set the DNS records requested by Render at the domain provider. Render provides TLS for the connected domain. A domain registration is separate from hosting and is not included in the free preview.
+
+Before making this app public for real users, add administrator authentication, protect My Reports with verified sign-in, and limit public found-item details. The current demo does not provide those protections.
+
 ## How to use it
 
 Use the navigation to move between Home, Report Lost Item, Report Found Item, AI Matching Dashboard, Ownership Verification, My Reports, and Admin Dashboard. Report forms collect the reporter name and contact plus the item name, category, description, location, date/time, and an optional PNG, JPG, GIF, or WEBP photo (up to 5 MB). Uploads are checked by file extension and image signature, renamed to a random filename, and stored in `instance/uploads/`. The browser shows a photo preview before submission.
