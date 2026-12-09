@@ -9,9 +9,9 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_PATH
-        value: /var/data/lost_found.sqlite3
+        value: /tmp/lost_found.sqlite3
       - key: UPLOAD_FOLDER
-        value: /var/data/uploads
+        value: /tmp/uploads
       - key: FLASK_DEBUG
         value: "0"
       - key: DEPLOYMENT_MODE
